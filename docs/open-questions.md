@@ -62,3 +62,23 @@ New questions:
   Bluetooth firmware (`qca/hmtbtfw20.tlv`) and audio are still missing.
 - Which install model is wanted: reproduce the reference layout that shrinks `userdata`, a new partition in
   free space, or keep developing from RAM boots until display and touch are usable.
+
+## Status after 2026-11-30
+
+Answered on this device:
+
+- Wi-Fi: the MHI wall was a BDF-to-SID/MSI problem. With the SID table fixed, the linux-firmware set and
+  the rfkill change, the radio scans, associates (5 GHz WPA2-PSK), gets a DHCP lease and pings the
+  internet.
+- Audio: ADSP split firmware plus the AudioReach topology bring up `card0`; the SoundWire clock-stop
+  failure is handled and PCM playback runs through the DSP path.
+
+Still open:
+
+1. Audible output through wired headphones was not verified (no wired headphones were available).
+2. Bluetooth audio: the controller firmware `qca/hmtbtfw20.tlv` was missing and no profile was brought up.
+3. Speaker path: the TFA98xx amplifiers have no mainline driver in this tree.
+4. No graphical stack is installed; the device is driven from the serial/USB console and SSH.
+5. Suspend/resume, long-run stability and thermal behaviour are untested.
+6. `regulatory.db` is missing; scans work with the world regulatory domain.
+7. modem and CDSP firmware are not embedded/loaded; this image only brings up the ADSP.

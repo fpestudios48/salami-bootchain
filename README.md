@@ -1,32 +1,24 @@
-# OnePlus 11 (salami) boot chain measurements for mainline Linux
+# OnePlus 11 (salami) mainline bring-up: boot chain, Wi-Fi and audio
 
-This repository records what a real OnePlus 11 (CPH2449, salami, Snapdragon 8 Gen 2) does when it is asked
-to boot a mainline Linux kernel. The measurements were made between 2026-11-01 and 2026-11-07, and taken
-up again on 2026-11-29. The work was closed on 2026-11-07 without reproducing a verifiable mainline boot. On
-2026-11-29 the kernel reached user space with a live USB console; the measurements are the result.
+Measurements on a retail OnePlus 11 (CPH2449, salami, SM8550) booting mainline Linux 7.3-rc5 from a
+USB/SSH environment. The work has three phases: the boot chain and payload layout (2026-11-01..07,
+resumed on 11-29), the Wi-Fi WCN7850 over PCIe (11-30), and audio over SoundWire (11-30).
 
 What it contains:
-- the measured partition layout and boot flow of the device;
-- the payload configurations that were tried, with image hashes where they were kept, the observed
-  behaviour, reboot counts and times to fastboot;
+- the measured partition layout and boot flow, with the payload configurations that were tried;
+- an experiment log (r01..r58) with evidence levels and a machine-readable CSV;
 - the log channels that were tried and why they did not work;
 - corrections to earlier conclusions that were later found to be confounded;
-- open questions for the maintainer of the public mainline port.
+- Wi-Fi bring-up: PCIe power, MHI firmware load, MSI delivery, WPA2 association and data path;
+- audio bring-up: ADSP split firmware, AudioReach topology, SoundWire clock-stop, PCM playback;
+- minimal patches for the fixes that were needed, and the open questions that remain.
 
-What it does not contain:
-- proprietary firmware, dumps, keys or personal data;
-- a claim that mainline Linux cannot boot on this device;
-- a claim that the public port does not work.
+What it does not contain: proprietary firmware, keys, dumps or personal data.
 
-Evidence levels used in the text: measured means observed on the phone or read from the saved images;
-inferred means it follows from the measurements but was not isolated in a controlled run; unverified means
-there is no local evidence, usually an external claim.
-Files:
-docs/bootchain.md
-docs/experiments.md
-docs/log-channels.md
-docs/open-questions.md
-docs/system-install.md
-DATA/experiments.csv
+Status: the kernel reaches user space with a live USB console; Wi-Fi scans, associates (WPA2, 5 GHz),
+gets a DHCP lease and pings the internet; audio PCMs play through the DSP path (audible output with
+wired headphones was not verified). Bluetooth and the speaker amplifiers remain open.
 
-Licence: MIT. See LICENSE and LICENSE-data.
+Evidence levels: measured (observed on the phone), inferred (follows from measurements) and unverified.
+
+Files: `docs/`, `DATA/`, `patches/`. Licence: MIT (see LICENSE and LICENSE-data).

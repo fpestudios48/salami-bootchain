@@ -1,0 +1,12 @@
+--- a/arch/arm64/boot/dts/qcom/sm8550-oneplus-salami.dts
++++ b/arch/arm64/boot/dts/qcom/sm8550-oneplus-salami.dts
+@@ -777,7 +777,8 @@
+ };
+ 
+ &remoteproc_adsp {
+-    firmware-name = "qcom/sm8550/oneplus/salami/adsp.mbn", "qcom/sm8550/oneplus/salami/adsp_dtb.mbn";
++    /* The OTA ships the split PIL layout (mdt + bXX), not a single mbn. */
++    firmware-name = "qcom/sm8550/oneplus/salami/adsp.mdt", "qcom/sm8550/oneplus/salami/adsp_dtb.mdt";
+     status = "okay";
+ };
+ 

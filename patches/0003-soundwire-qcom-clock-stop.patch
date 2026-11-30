@@ -1,0 +1,93 @@
+soundwire: qcom: keep the bus clock running when a Slave cannot clock-stop
+
+qcom_swrm_enumerate() resets ctrl->clock_stop_not_supported for every
+enumerated device and only sets it from the Clock-Stop Mode 1 capability
+of the Slaves already described in firmware.  The final value therefore
+depends on the last device seen, and a Slave discovered by the hardware
+enumeration but not described in firmware - hence with no driver able to
+bind - is never taken into account.
+
+Such a driverless Slave keeps the zeroed capabilities, so the SoundWire
+core treats it as a Slave that requires the explicit clock-stop
+prepare/deprepare handshake.  When that handshake cannot complete,
+sdw_bus_exit_clk_stop() waits for bus->clk_stop_timeout and reports
+-ETIMEDOUT (-110), leaving the bus half de-prepared.  This is observed on
+the SM8550 RX link as 'sdw-master-2-0: clock stop deprepare wait failed:
+-110' each time the controller runtime-resumes after a PCM was closed.
+
+Decide the flag once per enumeration and take every Slave into account:
+when any Slave has no driver probed, or requires Clock-Stop Mode 1, keep
+the bus clock running and let runtime resume re-initialise the whole
+controller instead of using a clock-stop sequence.
+
+The change is a no-op for links whose Slaves are all probed and advertise
+simple clock stop (e.g. the SM8550-HDK with WSA884x and WCD938x).
+
+Compile-tested only (aarch64 object, same kbuild flags as the target
+tree); runtime validation on the device is pending.
+
+---
+--- a/drivers/soundwire/qcom.c
++++ b/drivers/soundwire/qcom.c
+@@ -644,6 +644,14 @@
+ 	int i;
+ 	char *buf1 = (char *)&val1, *buf2 = (char *)&val2;
+ 
++	/*
++	 * Clock stop is assumed to be supported and revised below, once all
++	 * the Slaves that are present on this link are known.  This cannot be
++	 * done per enumerated device, because the bus-wide capability must
++	 * take every Slave into account, not just the last one seen.
++	 */
++	ctrl->clock_stop_not_supported = false;
++
+ 	for (i = 1; i <= SDW_MAX_DEVICES; i++) {
+ 		/* do not continue if the status is Not Present  */
+ 		if (!ctrl->status[i])
+@@ -664,14 +672,10 @@
+ 
+ 		sdw_extract_slave_id(bus, addr, &id);
+ 		found = false;
+-		ctrl->clock_stop_not_supported = false;
+ 		/* Now compare with entries */
+ 		list_for_each_entry_safe(slave, _s, &bus->slaves, node) {
+ 			if (sdw_compare_devid(slave, id) == 0) {
+ 				qcom_swrm_set_slave_dev_num(bus, slave, i);
+-				if (slave->prop.clk_stop_mode1)
+-					ctrl->clock_stop_not_supported = true;
+-
+ 				found = true;
+ 				break;
+ 			}
+@@ -683,6 +687,31 @@
+ 		}
+ 	}
+ 
++	/*
++	 * Do not attempt the clock-stop sequence when any Slave found on this
++	 * link makes it unreliable:
++	 *
++	 * - a Slave whose driver has not probed does not provide clock-stop
++	 *   capabilities and keeps the zeroed defaults.  This covers
++	 *   peripherals discovered by the hardware enumeration that are not
++	 *   described in firmware, hence have no driver at all (the PM8550B
++	 *   SWR haptics on the SM8550 RX link is one of them).
++	 *   sdw_bus_exit_clk_stop() would wait for a deprepare acknowledgment
++	 *   that never comes and end in -ETIMEDOUT (-110), leaving the bus
++	 *   half de-prepared;
++	 * - a Slave that requires Clock-Stop Mode 1 needs a full controller
++	 *   reset to recover, as the previous per-Slave check already knew.
++	 *
++	 * With this flag set the driver keeps the bus clock running and does a
++	 * full controller re-init on runtime resume instead of clock stop.
++	 */
++	list_for_each_entry(slave, &bus->slaves, node) {
++		if (!slave->probed || slave->prop.clk_stop_mode1) {
++			ctrl->clock_stop_not_supported = true;
++			break;
++		}
++	}
++
+ 	complete(&ctrl->enumeration);
+ 	return 0;
+ }

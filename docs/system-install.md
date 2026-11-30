@@ -23,8 +23,13 @@ backup and the internal storage copy were taken beforehand.
    `/sys/class/block/*/uevent`, mounts it read-write and moves `/dev`, `/proc` and `/sys` into it.
 3. `switch_root /newroot /bin/sh /sbin/init2`. Going through a shell first matters: if the final `exec` of
    the system init fails, PID 1 survives instead of panicking.
-4. `/sbin/init2` mounts `/dev/pts` and `/home`, configures `usb0`, starts `udhcpd` and `telnetd`, and only then
-   hands over to busybox init.
+4. The initramfs runs `e2fsck -p` on the root partition before mounting it read-write, so an interrupted boot does
+   not mount a dirty filesystem.
+5. `/sbin/init2` mounts `/dev/pts` and `/home`, configures `usb0`, starts `udhcpd`, `telnetd` and `dropbear`
+   (SSH, port 2222, key only), and only then hands over to busybox init.
+6. The panel is an AMB670YF07 **FS**; the device tree must say `samsung,amb670yf07-fs`. The DCS ID read fails on
+   this unit, so the driver falls back to the match-data variant and the wrong one initialises the panel with the
+   wrong command sequence.
 
 ## Details worth keeping
 
@@ -53,3 +58,24 @@ card with playback and capture PCMs.
 
 Missing: Wi-Fi (PCIe does not initialise and ath12k is not built in), audio output through the speakers (the
 `tfa98xx` amplifiers have no mainline driver), modem, camera, and a watchdog that survives a hard hang.
+
+## Channels into the system
+
+Three independent ways in, in order of preference:
+
+1. SSH over the USB network (`dropbear`, port 2222, key only). The phone hands a private address to the host by
+   DHCP and answers on the phone USB address.
+2. A CDC-ACM serial function in the same USB gadget: the host sees `/dev/ttyACM0` and the phone runs a getty on
+   `/dev/ttyGS0`. This survives a broken network stack, which is why it exists.
+3. Telnet on 2323, kept as a last resort until SSH has proven itself for a while.
+
+## When the boot fails
+
+The initramfs sets up the USB gadget before it looks at the disk, so a failed boot still leaves a channel. Before
+handing over with `switch_root` it checks that the root filesystem mounted and that `/bin/sh` and `/sbin/init2`
+are executable; if any of them is missing it stays in RAM, starts DHCP and the CGI shell on port 8080 instead of
+panicking. This is not theoretical: removing `init2` on purpose used to produce a panic loop, and that is how the
+check was added.
+
+`/init2.log` on the root partition records each step of the boot with its return code, and `syslogd` keeps
+`/home/log/messages` with the kernel messages of the current boot.

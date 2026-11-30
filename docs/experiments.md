@@ -167,3 +167,22 @@ the reference boot image, with the missing gadget script inserted where noted.
 | r46 | WiFi: the PCIe controller defers with -517 and ath12k never binds; no wlan interface |
 | r47 | GPU: a740_sqe.fw is missing |
 | r48 | Bluetooth: firmware qca/hmtbtfw20.tlv is missing |
+
+### 2026-11-30: on-device runs (slot B, own root filesystem)
+
+These runs no longer used `fastboot boot`: the candidate kernel was installed in slot B with the A/B tool
+and the phone ran its own root filesystem, so the "no partition written" rule of the earlier runs no longer
+applies to this group.
+
+| run | observation |
+|---|---|
+| r49 | PCIe: five-cell `iommu-map` parsed by the four-cell driver; endpoint SID falls back to 0x1400 and its MSIs are dropped while root-port MSIs work |
+| r50 | four-cell `iommu-map` override: BHI 55 ms, READY, AMSS over BHIe 318 ms, EE mission mode, QMI up, `wlan0`/`phy0` |
+| r51 | OTA `amss20` + linux-firmware `m3`/`board-2`: boots to QMI, but `WMI_PDEV_SET_PARAM` (16387) times out and mac start aborts |
+| r52 | full linux-firmware `amss`/`m3`/`board-2` set: WMI works; build `WLAN.HMT.1.1.c7-00108` |
+| r53 | rfkill: `rfkill_pin` 48 reports the radio as off and the wiphy is hard-blocked; `ip link up` fails |
+| r54 | `rfkill_pin` 0 and no hard block without a pin: `ip link set wlan0 up` rc=0 |
+| r55 | `iw dev wlan0 scan`: 30 BSS on 2.4 and 5 GHz |
+| r56 | WPA2-PSK 5 GHz association: `wpa_state=COMPLETED`, HE-MCS7 80 MHz, DHCP lease, 0% loss ping to gateway and to a public address |
+| r57 | ADSP split firmware from the OTA embedded: `remoteproc1` adsp running; `card0 SM8550-QRD`; WCD938x bound over SoundWire |
+| r58 | `aplay` 2 s 48 kHz stereo WAV: rc=0, FE/BE path opened and closed cleanly, no clock-stop -110 across five open/close cycles |
