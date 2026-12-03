@@ -27,4 +27,4 @@ wired headphones was not verified). Bluetooth and the speaker amplifiers remain 
 
 Evidence levels: measured (observed on the phone), inferred (follows from measurements) and unverified.
 
-Files: `docs/`, `DATA/`, `patches/`. Licence: MIT (see LICENSE and LICENSE-data).
+Files: `docs/`, `DATA/`, `patches/`. Licence: MIT for docs and data (see LICENSE and LICENSE-data); GPL-2.0 for the kernel patches (see NOTICE).
