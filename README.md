@@ -1,5 +1,11 @@
 # OnePlus 11 (salami) mainline bring-up: boot chain, Wi-Fi and audio
 
+> **Closed as historical on 2026-12-03.** The work described here is finished and kept for
+> reference. Current development moved to
+> [salami-shell](https://github.com/fpestudios48/salami-shell) (UI) and
+> [salami-camera-cphy](https://github.com/fpestudios48/salami-camera-cphy) (camera).
+> No further changes are planned.
+
 Measurements on a retail OnePlus 11 (CPH2449, salami, SM8550) booting mainline Linux 7.3-rc5 from a
 USB/SSH environment. The work has three phases: the boot chain and payload layout (2026-11-01..07,
 resumed on 11-29), the Wi-Fi WCN7850 over PCIe (11-30), and audio over SoundWire (11-30).
