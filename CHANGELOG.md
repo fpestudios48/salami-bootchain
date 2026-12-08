@@ -2,7 +2,18 @@
 
 All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-This repository is closed as historical (2026-12-03); no further releases are planned.
+This repository is historical (2026-12-03); the 2026-12-09 modem/CDSP follow-up below is its
+last addition, and no further releases are planned.
+
+## [0.2.0] - 2026-12-09
+
+### Added
+
+- Modem and CDSP follow-up note (`docs/modem-remoteproc.md`) with its evidence under
+  `docs/evidence/`: the modem firmware is not built into the kernel image, the
+  `request_firmware -2` comes from the CDSP, the modem is started by userspace and does not
+  stay up, and no QMI service is announced.
+- `docs/open-questions.md`: the modem/CDSP item now points to the follow-up note.
 
 ## [0.1.0] - 2026-12-03
 

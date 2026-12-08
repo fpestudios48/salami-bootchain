@@ -3,6 +3,9 @@ SALAMI bootchain — license map
 Documentation, the measurement tables and the CSV data under docs/ and DATA/ are
 released under the MIT license; see LICENSE and LICENSE-data.
 
+Kernel source and log excerpts quoted in the documentation are identified where
+they appear and keep the kernel licence (GPL-2.0-only).
+
 The files under patches/ are changes to Linux kernel sources (ath12k core, the
 SoundWire qcom driver and the SM8550 device tree). The kernel files they modify are
 licensed under GPL-2.0, so the patches are distributed under GPL-2.0 as well.

@@ -81,4 +81,6 @@ Still open:
 4. No graphical stack is installed; the device is driven from the serial/USB console and SSH.
 5. Suspend/resume, long-run stability and thermal behaviour are untested.
 6. `regulatory.db` is missing; scans work with the world regulatory domain.
-7. modem and CDSP firmware are not embedded/loaded; this image only brings up the ADSP.
+7. modem and CDSP firmware: the CDSP firmware must be built in because it is requested before root
+   is mounted, and the modem loads from the root filesystem once userspace starts it. The modem
+   crash loop and the missing QMI service are open; see `modem-remoteproc.md`.

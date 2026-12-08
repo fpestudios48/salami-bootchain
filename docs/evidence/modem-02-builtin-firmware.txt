@@ -1,0 +1,32 @@
+Built-in firmware list, image strings, files on disk  (#259 boot 5d48763e)
+========================================================================
+
+Evidence level: measured, 2026-12-08 22:26 UTC, read-only.
+
+(a) CONFIG_EXTRA_FIRMWARE of the running kernel: 68 entries.
+    Entries matching modem.*: 0.   Entries matching cdsp.*: 0.
+    The list contains the ADSP split firmware (adsp.mdt, adsp.b* segments,
+    adsp_dtb.*), the SM8550 audio topology, ath12k WCN7850 blobs, a740_sqe.fw,
+    gmu_gen70200.bin and a740_zap.mbn.
+    CONFIG_EXTRA_FIRMWARE_DIR is not quoted: it is a build-host path.
+
+(b) Files on the installed filesystem,
+    /lib/firmware/qcom/sm8550/oneplus/salami/ :
+    cdsp*: 21 files, cdsp.mdt present.
+    modem*: 36 files, modem.mdt present.
+
+(c) Strings in the kernel Image and in the device tree of the same build:
+
+    name            Image  DTB  built in
+    modem.mdt         1     1    no
+    cdsp.mdt          1     1    no
+    adsp.mdt          2     1    yes
+    adsp.b00          1     0    yes
+    adsp_dtb.b00      1     0    yes
+    modem.b00         0     0    no
+    cdsp.b00          0     0    no
+
+    A plain firmware name in the Image is not proof of embedded firmware:
+    the device tree carries the firmware-name properties, so the name appears
+    once from there. A segment name in the Image and not in the device tree
+    is the embedded case.

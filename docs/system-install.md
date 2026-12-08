@@ -78,4 +78,4 @@ panicking. This is not theoretical: removing `init2` on purpose used to produce 
 check was added.
 
 `/init2.log` on the root partition records each step of the boot with its return code, and `syslogd` keeps
-`/home/log/messages` with the kernel messages of the current boot.
+the kernel messages of the current boot in `messages` under `/home` on the device.
