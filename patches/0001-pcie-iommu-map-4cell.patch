@@ -1,0 +1,18 @@
+--- a/arch/arm64/boot/dts/qcom/sm8550-oneplus-salami.dts
++++ b/arch/arm64/boot/dts/qcom/sm8550-oneplus-salami.dts
+@@ -720,6 +720,15 @@
+ };
+ 
+ &pcie0 {
++    /*
++     * qcom_pcie_config_sid_1_9_0() in this kernel still parses iommu-map as
++     * 4-cell entries, but the generic sm8550.dtsi uses 5-cell (SID mask)
++     * entries.  The mismatch breaks the BDF->SID table: the WCN7850 falls
++     * back to the default SID and its MSIs are dropped.  Keep the 4-cell
++     * format here until the driver understands #iommu-cells = <2>.
++     */
++    iommu-map = <0x0   &apps_smmu 0x1400 0x1>,
++                <0x100 &apps_smmu 0x1401 0x1>;
+     perst-gpios = <&tlmm 94 GPIO_ACTIVE_LOW>;
+     pinctrl-0 = <&pcie0_default_state>;
+     pinctrl-names = "default";

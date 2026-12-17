@@ -1,0 +1,27 @@
+Boot-time remoteproc order and the CDSP -2  (#259, boot 5d48763e)
+================================================================
+
+Evidence level: measured, 2026-12-08 (boot log of the #259 image). The mount
+line is from a read-only dmesg of the same boot at 22:26 UTC.
+
+[    0.272769] remoteproc remoteproc0: modem is available
+[    0.274309] remoteproc remoteproc1: adsp is available
+[    0.274368] remoteproc remoteproc1: powering up adsp
+[    0.274391] remoteproc remoteproc1: Booting fw image qcom/sm8550/oneplus/salami/adsp.mdt, size 8524
+[    0.279588] remoteproc remoteproc2: cdsp is available
+[    0.279642] remoteproc remoteproc2: Direct firmware load for qcom/sm8550/oneplus/salami/cdsp.mdt failed with error -2
+[    0.279647] remoteproc remoteproc2: powering up cdsp
+[    0.279666] remoteproc remoteproc2: Direct firmware load for qcom/sm8550/oneplus/salami/cdsp.mdt failed with error -2
+[    0.279669] remoteproc remoteproc2: request_firmware failed: -2
+[    0.699199] remoteproc remoteproc1: remote processor adsp is now up
+
+[    2.907891] EXT4-fs (sda14): mounted filesystem <uuid> r/w with ordered data mode
+
+Reading: the only request_firmware failure is from remoteproc2 (cdsp), and it
+happens at 0.28 s, before the installed filesystem is mounted at 2.91 s. The
+modem (remoteproc0) reports only that it is available; no error is attributed
+to it at boot.
+
+Note: this boot had been started earlier; on a fresh boot of the same tree
+(#261) the modem is still offline and no modem firmware line exists until
+userspace writes start. See evidence/modem-03-remoteproc-qrtr.txt.

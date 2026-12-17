@@ -1,0 +1,71 @@
+Remote processor states, modem start, QRTR and the restart loop
+===============================================================
+
+Evidence level: measured. States and QRTR list: #259 boot 5d48763e, 2026-12-08
+22:24-22:27 UTC. The original start was issued earlier in that boot (project
+log, raw capture not retained); the boot/up/crash lines below are from later
+restarts of the same boot, and that boot spans two configurations: the first
+restarts ran without rmtfs, later ones with rmtfs started by another session
+of the project. The failure message and interval change between them.
+
+/sys/class/remoteproc (one snapshot while the modem was up):
+
+    remoteproc0 name=modem state=running firmware=qcom/sm8550/oneplus/salami/modem.mdt
+    remoteproc1 name=adsp  state=running firmware=qcom/sm8550/oneplus/salami/adsp.mdt
+    remoteproc2 name=cdsp  state=offline firmware=qcom/sm8550/oneplus/salami/cdsp.mdt
+
+Start command (userspace):
+
+    echo start > /sys/class/remoteproc/remoteproc0/state
+
+QRTR devices in one snapshot while the modem was up:
+
+    0-1 0-23 0-25 0-26 0-27 0-28 0-31 0-32 0-33 0-34 0-36 0-37 0-4 0-40 0-41
+    5-1 5-10 5-12 5-13 5-14 5-16 5-18 5-2 5-5 5-6 5-9
+
+Node 0 is the modem, node 5 is the ADSP (11 services). A modem started
+without rmtfs announced only 0-1 and 0-4; with rmtfs running it announced the
+longer list above, and the set changed between restarts. This list is a
+snapshot, not a fixed set.
+
+Restart cycle in the same boot:
+
+[12390.714093] remoteproc remoteproc0: crash detected in modem: type fatal error
+[12390.714467] remoteproc remoteproc0: handling crash #271 in modem
+[12390.714494] remoteproc remoteproc0: recovering modem
+[12390.973824] remoteproc remoteproc0: stopped remote processor modem
+[12392.431427] remoteproc remoteproc0: remote processor modem is now up
+[12392.526819]  qcom_smd_qrtr_add_device+0x44/0xc0
+[12392.526861]  qcom_smd_qrtr_callback+0x2c/0x68
+
+[12432.466967] qcom_q6v5_pas 4080000.remoteproc: fatal error received: dog_hal_common.c:178:DOG detects stalled initialization, triage with IMAGE OWNER
+[12432.467023] remoteproc remoteproc0: crash detected in modem: type fatal error
+[12432.467704] remoteproc remoteproc0: handling crash #272 in modem
+[12434.183067] remoteproc remoteproc0: remote processor modem is now up
+
+[12782.205594] remoteproc remoteproc0: Booting fw image qcom/sm8550/oneplus/salami/modem.mdt, size 6364
+[12783.517645] remoteproc remoteproc0: remote processor modem is now up
+[12794.530134] qcom_q6v5_pas 4080000.remoteproc: fatal error received: rf_nr5g_instance.c:510:Assertion instance_data_p failed
+[12794.530345] remoteproc remoteproc0: handling crash #281 in modem
+[12821.488207] remoteproc remoteproc0: handling crash #283 in modem
+
+About 41 s between crashes without rmtfs (DOG message) and about 11 s with
+rmtfs (rf_nr5g assertion), measured by the session that owns the modem line;
+the examples above come from both configurations and are not a distribution.
+
+Service ids on node 0 after a boot-time start (rmtfs and then the modem, no
+manual step, 2026-12-08 22:45 UTC; project log, raw capture not retained).
+The service id is the second field of the modalias:
+
+    0-1  qrtr:42:b401   0-4  qrtr:2b:1202  0-23 qrtr:f:501   0-25 qrtr:15:1
+    0-26 qrtr:33:b01    0-27 qrtr:33:201   0-28 qrtr:18:1    0-31 qrtr:17:2
+    0-32 qrtr:17:1      0-33 qrtr:16:1001  0-34 qrtr:24:1    0-36 qrtr:31:201
+    0-37 qrtr:42f:101   0-40 qrtr:11:1     0-41 qrtr:22:1
+
+No service id is 0x0: QMI (qcom_qmi) is not announced, so there is no QMI
+device for a modem manager or a QMI tool to attach to.
+
+Kernel trace seen earlier in the same loop (project log, raw not retained):
+
+    BUG: sleeping function called from invalid context at ./include/linux/sched/mm.h:322
+      ... qrtr_endpoint_post+0x1fc/0x2e0 / qcom_smd_qrtr_callback+0x2c/0x68
