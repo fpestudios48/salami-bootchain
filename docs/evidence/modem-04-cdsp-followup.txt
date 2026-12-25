@@ -1,0 +1,27 @@
+Follow-up: CDSP with its firmware built in  (#261, boot 9dc1c0a7)
+================================================================
+
+Evidence level: measured once, 2026-12-08 22:31 UTC, on a later boot of the
+same device (kernel #261). The image was built by another session of the same
+project; it is not rebuilt or included here.
+
+(a) CONFIG_EXTRA_FIRMWARE: 89 entries. CDSP accounts for 21 firmware files
+    (16 entries matching cdsp.* plus cdsp_dtb.* and cdspr.jsn); entries matching
+    modem.*: 0.
+
+(b) dmesg:
+
+[    0.218826] remoteproc remoteproc2: cdsp is available
+[    0.220869] remoteproc remoteproc2: powering up cdsp
+[    0.220877] remoteproc remoteproc2: Booting fw image qcom/sm8550/oneplus/salami/cdsp.mdt, size 5084
+[    0.345538] remoteproc remoteproc2: remote processor cdsp is now up
+[    2.788896] EXT4-fs (sda14): mounted filesystem <uuid> r/w with ordered data mode
+
+Reading: with its segments in the built-in list, CDSP loads at 0.22 s and is
+up at 0.35 s, still before root is mounted (2.79 s). The request_firmware -2
+of the #259 boot is gone. This matches the proposed fix and is the only
+observation of it here.
+
+(c) Modem in that boot: remoteproc0 state=offline, no powering-up line: the
+modem is not started automatically. QRTR devices present were node 10 (CDSP
+services: 10-1 10-2 10-5 10-6 10-8) plus the 11 ADSP 5-* devices.

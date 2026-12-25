@@ -1,0 +1,5 @@
+.env
+*.key
+*.pyc
+__pycache__/
+*.log

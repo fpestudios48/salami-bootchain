@@ -1,0 +1,21 @@
+Android CPH2449 / AlphaDROID 16 BP4A.251205.006 — medida v4 (válida)
+Ventana: 2026-12-18 00:00:24–00:10:28 CET, cable fuera, pantalla encendida.
+
+- 112 muestras cada ~5 s (duración 598 s), todas Awake, status=3 (descargando),
+  USB powered=false, AC powered=false.
+- current_now: min 0, max 267, media 217,26 mA, mediana 232,0 mA.
+  Las 3 primeras muestras marcan 0 (transitorio al arrancar la descarga);
+  excluyéndolas: n=109, min 177, max 267, media 223,24 mA, mediana 232,0 mA,
+  p25 189, p75 252.
+- Nivel de batería 100 -> 99 % durante la ventana (≈ 50 mAh/10 min ≈ 300 mA
+  de referencia gruesa, coherente con el orden de la lectura).
+- Unidad: validada con el cargador conectado: `cmd battery get current_now`
+  = 595 y `dumpsys battery` Max charging current = 595; es mA (no µA).
+- Condiciones: brillo 153/255 manual + modo manual, animaciones 0, timeout
+  30 min (x2), WiFi+adb TCP activos, sin tocar la pantalla.
+- Referencia SALAMI (medida previa, no contemporánea; brillo 1229/2047 ≈60%,
+  WiFi activa): 98,2 ± 4,6 mA de reposo con pantalla encendida.
+  Android ≈ 2,27x (media) / 2,36x (mediana) sobre esa referencia, con la
+  salvedad de que no es un A/B contemporáneo ni mismo brillo físico exacto.
+
+Evidencia: consumo-v4.csv, medida-v4.log, setup-v4.log.

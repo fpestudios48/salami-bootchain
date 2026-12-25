@@ -1,0 +1,11 @@
+run,date,area,test,observation,evidence,status
+v01,2026-11-30,pcie,"iommu-map 5-cell entries parsed by the 4-cell driver","Only BDFs 0x0/0x1 programmed; endpoint at BDF 0x100 falls back to the default SID 0x1400; root port MSIs work, endpoint MSIs are dropped",measured,closed
+v02,2026-11-30,pcie,"4-cell iommu-map override for pcie0","BHI 55 ms, READY, AMSS over BHIe 318 ms, EE mission mode, QMI up, wlan0/phy0 registered",measured,closed
+v03,2026-11-30,firmware,"OTA amss20 + linux-firmware m3/board-2","Boots, but WMI PDEV_SET_PARAM (16387) times out; mac start aborts",measured,negative
+v04,2026-11-30,firmware,"linux-firmware amss/m3/board-2 set","WMI works; firmware build WLAN.HMT.1.1.c7-00108-QCAHMTSWPL_V1.0_V2.0_SILICONZ_UPSTREAM-3",measured,closed
+v05,2026-11-30,rfkill,"WCN7850 hw params rfkill_pin 48","Firmware reports radio off; ath12k hard-blocks the wiphy; ip link up fails",measured,closed
+v06,2026-11-30,rfkill,"rfkill_pin 0 and no hard block without a pin","ip link set wlan0 up rc=0",measured,closed
+v07,2026-11-30,wifi,"iw dev wlan0 scan","30 BSS on 2.4 and 5 GHz",measured,closed
+v08,2026-11-30,wifi,"WPA2-PSK 5 GHz association","wpa_state=COMPLETED, HE-MCS7, DHCP lease, 0% loss ping to gateway and to 1.1.1.1 (network name and addresses omitted)",measured,closed
+v09,2026-11-30,audio,"ADSP split firmware from the OTA","remoteproc1 adsp running; card0 SM8550-QRD created; WCD938x bound over SoundWire",measured,closed
+v10,2026-11-30,audio,"aplay 2 s 48 kHz stereo WAV","rc=0; FE/BE path opened, hw_params, trigger, hw_free, close; no clock-stop -110 in 5 open/close cycles",measured,"closed (audible output unverified)"
